@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAIEF — Botanical Luxury Parfumerie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <a href="#" class="brand-logo" onclick="switchView('home'); return false;">SAIEF</a>
+
+    <nav class="nav-links">
+      <a href="#" id="navHome" class="active" onclick="switchView('home'); return false;">THE ALCHEMY</a>
+      <a href="#" id="navCollection" onclick="switchView('collection'); return false;">COLLECTIONS</a>
+      <a href="#developerFooter" class="nav-contact">ATELIER</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="bag-btn" onclick="openBagDrawer()" aria-label="Shopping Bag">
+        <span>BAG</span>
+        <span class="bag-count" id="bagCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PAGE 1: SPLIT HERO (LEFT INFO BOX + RIGHT UNOBSTRUCTED ANIMATION) -->
+  <main id="homeView" class="view-section active">
+    <section class="hero-split-stage">
+      <!-- Left Column: Compact Editorial Info Card -->
+      <div class="hero-left-card">
+        <span class="eyebrow">EXTRAIT DE PARFUM · BOTANICAL DISTILLATION</span>
+        <h1 class="hero-title">Nature In <em>Perfect</em> Balance.</h1>
+        <p class="hero-subtitle">
+          Rare Damask rose petals, night-blooming jasmine, golden amber resin, and aged sandalwood distilled into crystalline perfection.
+        </p>
+
+        <div class="hero-cta-group">
+          <button class="btn-primary" onclick="switchView('collection')">
+            EXPLORE THE ITEM
+            <span class="arrow">→</span>
+          </button>
+          <button class="btn-ghost" onclick="replayAnimation()">
+            ↻ REPLAY
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: 100% Clear Botanical-to-Perfume Animation -->
+      <div class="hero-right-animation">
+        <canvas id="alchemyCanvas"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <!-- PAGE 2: 12-PERFUME COLLECTION (3 PER ROW ON PC, 2 PER ROW ON PHONE) -->
+  <section id="collectionView" class="view-section">
+    <div class="collection-container">
+      <div class="collection-header">
+        <div>
+          <span class="eyebrow">THE PRIVATE VAULT · 12 SIGNATURE ELIXIRS</span>
+          <h2 class="section-title">Saief Haute Parfumerie</h2>
+        </div>
+        <button class="btn-ghost" onclick="switchView('home')">← BACK TO ALCHEMY</button>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-pill active" data-filter="ALL">ALL (12)</button>
+        <button class="filter-pill" data-filter="WOODY">WOODY</button>
+        <button class="filter-pill" data-filter="FLORAL">FLORAL</button>
+        <button class="filter-pill" data-filter="AMBER & OUD">AMBER &amp; OUD</button>
+        <button class="filter-pill" data-filter="FRESH & SPICY">FRESH &amp; SPICY</button>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+  </section>
+
+  <!-- SLIDE-OVER SHOPPING BAG -->
+  <div class="drawer-backdrop" id="bagBackdrop" onclick="closeBagDrawer()"></div>
+  <aside class="bag-drawer" id="bagDrawer">
+    <div class="drawer-header">
+      <div>
+        <span class="eyebrow">YOUR SELECTION</span>
+        <h3> Shopping Bag</h3>
+      </div>
+      <button class="close-btn" onclick="closeBagDrawer()">✕</button>
+    </div>
+
+    <div class="bag-items" id="bagItems"></div>
+
+    <div class="drawer-footer">
+      <div class="bag-total-row">
+        <span>ESTIMATED TOTAL</span>
+        <strong id="bagTotal">৳0</strong>
+      </div>
+      <button class="btn-primary full-width" id="proceedOrderBtn" onclick="openCheckoutModal()" disabled>
+        PROCEED TO ORDER
+      </button>
+    </div>
+  </aside>
+
+  <!-- CHECKOUT & ORDER GRANTED MODAL -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal-card">
+      <button class="close-btn modal-close" onclick="closeCheckoutModal()">✕</button>
+
+      <!-- Step 1: Customer Details Form -->
+      <div id="checkoutFormStep">
+        <span class="eyebrow">COMPLETE YOUR RESERVATION</span>
+        <h3 class="modal-title">Delivery Details</h3>
+        <p class="modal-desc">Enter your name, mobile number, and full address to confirm your  fragrance order.</p>
+
+        <form id="orderForm" onsubmit="submitOrder(event)">
+          <div class="form-group">
+            <label for="custName">FULL NAME</label>
+            <input type="text" id="custName" required placeholder="Enter your name" />
+          </div>
+
+          <div class="form-group">
+            <label for="custPhone">PHONE NUMBER</label>
+            <input type="tel" id="custPhone" required placeholder="Enter your phone number" />
+          </div>
+
+          <div class="form-group">
+            <label for="custLocation">DELIVERY LOCATION / ADDRESS</label>
+            <textarea id="custLocation" rows="3" required placeholder=" Area,Upazila, District"></textarea>
+          </div>
+
+          <div class="checkout-summary-box">
+            <span>Payable Amount (Cash on Delivery)</span>
+            <strong id="checkoutTotalDisplay">৳0</strong>
+          </div>
+
+          <button type="submit" class="btn-primary full-width">CONFIRM ORDER</button>
+        </form>
+      </div>
+
+      <!-- Step 2: Order Granted Confirmation -->
+      <div id="orderGrantedStep" class="granted-box" style="display: none;">
+        <div class="granted-icon">✓</div>
+        <span class="eyebrow">SAIEF ATELIER CONFIRMED</span>
+        <h2 class="granted-heading">ORDER GRANTED</h2>
+        <p class="granted-subtext" id="grantedDetails"></p>
+        <button class="btn-primary full-width" onclick="finishOrderReset()">CONTINUE EXPLORING</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVELOPER FOOTER -->
+  <footer class="developer-footer" id="developerFooter">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <p class="dev-eyebrow">CRAFTED WITH PASSION &amp; PRECISION BY</p>
+        <a href="https://wa.me/8801629685424" target="_blank" rel="noopener noreferrer" class="dev-name-link">
+          SABBIR AHMED SAIEF
+        </a>
+        <blockquote class="dev-quote">
+          “Turning imaginative visions into timeless digital artistry — where every pixel blooms with elegance, code meets poetry, and seamless experiences come alive.”
+        </blockquote>
+      </div>
+      <div class="footer-right">
+        <a href="https://wa.me/8801629685424" target="_blank" rel="noopener noreferrer" class="whatsapp-pill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+          WHATSAPP 
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
